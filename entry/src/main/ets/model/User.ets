@@ -17,7 +17,12 @@ export class User {
 
   constructor(data?: Partial<User>) {
     if (data) {
-      Object.assign(this, data)
+      if (data.id !== undefined) this.id = data.id
+      if (data.displayName !== undefined) this.displayName = data.displayName
+      if (data.createdAt !== undefined) this.createdAt = data.createdAt
+      if (data.totalPoems !== undefined) this.totalPoems = data.totalPoems
+      if (data.totalLikesReceived !== undefined) this.totalLikesReceived = data.totalLikesReceived
+      if (data.galaxyColor !== undefined) this.galaxyColor = data.galaxyColor
     }
   }
 }

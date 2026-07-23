@@ -14,7 +14,11 @@ export class LikeRecord {
 
   constructor(data?: Partial<LikeRecord>) {
     if (data) {
-      Object.assign(this, data)
+      if (data.id !== undefined) this.id = data.id
+      if (data.userId !== undefined) this.userId = data.userId
+      if (data.poemId !== undefined) this.poemId = data.poemId
+      if (data.createdAt !== undefined) this.createdAt = data.createdAt
+      if (data.isActive !== undefined) this.isActive = data.isActive
     }
   }
 }

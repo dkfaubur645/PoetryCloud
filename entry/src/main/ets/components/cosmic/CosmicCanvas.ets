@@ -186,7 +186,7 @@ export struct CosmicCanvas {
 
     // 缓慢漂移的星云
     const time = Date.now() * 0.0001
-    const nebulaPositions = [
+    const nebulaPositions: NebulaPosition[] = [
       { x: w * 0.2, y: h * 0.3, color: '#8844AA', size: 120 },
       { x: w * 0.75, y: h * 0.6, color: '#4466CC', size: 100 },
       { x: w * 0.5, y: h * 0.8, color: '#CC6699', size: 90 },
@@ -219,9 +219,12 @@ export struct CosmicCanvas {
     ctx: CanvasRenderingContext2D,
     star: Poet
   ): void {
-    const [sx, sy, scale] = this.coordinator.project3Dto2D(
+    const projected = this.coordinator.project3Dto2D(
       star.positionX, star.positionY, star.positionZ
     )
+    const sx = projected[0]
+    const sy = projected[1]
+    const scale = projected[2]
 
     // 视锥裁剪
     const margin = 60
@@ -290,9 +293,12 @@ export struct CosmicCanvas {
     planet: Poem,
     _dt: number
   ): void {
-    const [px, py, scale] = this.coordinator.project3Dto2D(
+    const planetProjected = this.coordinator.project3Dto2D(
       planet.positionX, planet.positionY, planet.positionZ
     )
+    const px = planetProjected[0]
+    const py = planetProjected[1]
+    const scale = planetProjected[2]
 
     const margin = 40
     if (px < -margin || px > this.canvasWidth + margin ||
@@ -377,9 +383,12 @@ export struct CosmicCanvas {
     for (const galaxy of galaxies) {
       if (labelCount >= maxLabels) break
 
-      const [gx, gy, scale] = this.coordinator.project3Dto2D(
+      const projected = this.coordinator.project3Dto2D(
         galaxy.positionX, galaxy.positionY, galaxy.positionZ
       )
+      const gx = projected[0]
+      const gy = projected[1]
+      const scale = projected[2]
 
       // 只显示屏幕内的星系标签
       if (gx < 20 || gx > this.canvasWidth - 20 ||
@@ -427,6 +436,13 @@ export struct CosmicCanvas {
 /**
  * CosmicCanvas 数据提供者接口
  */
+interface NebulaPosition {
+  x: number
+  y: number
+  color: string
+  size: number
+}
+
 export interface CosmosCanvasDataProvider {
   getAllGalaxies(): Dynasty[]
   getAllStars(): Poet[]

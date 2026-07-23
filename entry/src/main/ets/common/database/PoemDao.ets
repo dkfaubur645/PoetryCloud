@@ -18,7 +18,7 @@ export class PoemDao {
     const predicates = new relationalStore.RdbPredicates('poems')
     predicates.equalTo('poet_id', poetId)
     predicates.orderByAsc('id')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -34,7 +34,7 @@ export class PoemDao {
     const predicates = new relationalStore.RdbPredicates('poems')
     predicates.equalTo('dynasty_id', dynastyId)
     predicates.orderByAsc('id')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -49,7 +49,7 @@ export class PoemDao {
   async getPoemById(id: number): Promise<Poem | null> {
     const predicates = new relationalStore.RdbPredicates('poems')
     predicates.equalTo('id', id)
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     let poem: Poem | null = null
     if (resultSet.goToFirstRow()) {
       poem = this.rowToPoem(resultSet)
@@ -82,7 +82,7 @@ export class PoemDao {
       args.push(limit)
     }
 
-    const resultSet = await this.store.querySql(sql, args as number[])
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(sql, args as number[])
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -99,7 +99,7 @@ export class PoemDao {
     predicates.equalTo('user_id', userId)
     predicates.equalTo('is_user_created', 1)
     predicates.orderByDesc('created_at')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -119,7 +119,7 @@ export class PoemDao {
                  WHERE p.title LIKE ? OR p.content LIKE ? OR p.tags LIKE ?
                  LIMIT 50`
     const pattern = `%${keyword}%`
-    const resultSet = await this.store.querySql(sql, [pattern, pattern, pattern])
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(sql, [pattern, pattern, pattern])
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -170,7 +170,7 @@ export class PoemDao {
    */
   async getAllPoems(): Promise<Poem[]> {
     const predicates = new relationalStore.RdbPredicates('poems')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poems: Poem[] = []
     while (resultSet.goToNextRow()) {
       poems.push(this.rowToPoem(resultSet))
@@ -183,7 +183,7 @@ export class PoemDao {
    * 获取总诗词数
    */
   async getPoemCount(): Promise<number> {
-    const resultSet = await this.store.querySql(
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(
       'SELECT COUNT(*) as count FROM poems'
     )
     let count = 0
@@ -219,10 +219,10 @@ export class PoemDao {
     // 联表查询字段（可能不存在，安全读取）
     try {
       poem.poetName = row.getString(row.getColumnIndex('poet_name'))
-    } catch (_e) { /* 字段不存在时忽略 */ }
+    } catch (_e: Error) { /* 字段不存在时忽略 */ }
     try {
       poem.dynastyName = row.getString(row.getColumnIndex('dynasty_name'))
-    } catch (_e) { /* 字段不存在时忽略 */ }
+    } catch (_e: Error) { /* 字段不存在时忽略 */ }
 
     return poem
   }

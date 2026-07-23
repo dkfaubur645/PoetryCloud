@@ -30,7 +30,7 @@ export class LikeDao {
   async hasUserLiked(userId: number, poemId: number): Promise<boolean> {
     const sql = `SELECT id FROM like_records
                  WHERE user_id = ? AND poem_id = ? AND is_active = 1 LIMIT 1`
-    const resultSet = await this.store.querySql(sql, [userId, poemId])
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(sql, [userId, poemId])
     const hasLiked = resultSet.goToFirstRow()
     resultSet.close()
     return hasLiked
@@ -62,7 +62,7 @@ export class LikeDao {
   async getLikeCountByPoemId(poemId: number): Promise<number> {
     const sql = `SELECT COUNT(*) as count FROM like_records
                  WHERE poem_id = ? AND is_active = 1`
-    const resultSet = await this.store.querySql(sql, [poemId])
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(sql, [poemId])
     let count = 0
     if (resultSet.goToFirstRow()) {
       count = resultSet.getLong(resultSet.getColumnIndex('count'))

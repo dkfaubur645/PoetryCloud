@@ -2,6 +2,7 @@ import { router } from '@kit.ArkUI'
 import { GalaxyViewModel } from '../viewmodel/GalaxyViewModel'
 import { RouteConstants, StarParams } from '../common/constants/RouteConstants'
 import { StarType } from '../model/CosmicEntity'
+import { Poet } from '../model/Poet'
 
 /**
  * 星系详情页
@@ -236,5 +237,4 @@ struct GalaxyDetailPage {
   }
 }
 
-// 需要从model导入Poet类型
-import { Poet } from '../model/Poet'
+

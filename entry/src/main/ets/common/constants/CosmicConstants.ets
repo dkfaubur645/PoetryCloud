@@ -1,4 +1,12 @@
 /**
+ * 颜色-光晕对
+ */
+interface ColorPair {
+  color: string
+  glowColor: string
+}
+
+/**
  * 宇宙物理和视觉常量
  */
 export class CosmicConstants {
@@ -84,7 +92,7 @@ export class CosmicConstants {
   static readonly SUPERGIANT_PULSE_RATE: number = 0.004
 
   // ========== 星系类型颜色映射 ==========
-  static readonly GALAXY_COLORS: Record<string, { color: string, glowColor: string }> = {
+  static readonly GALAXY_COLORS: Record<string, ColorPair> = {
     '唐代': { color: '#E8A87C', glowColor: '#F4C7A8' },
     '宋代': { color: '#88B8D0', glowColor: '#B8D8E8' },
     '元代': { color: '#C08060', glowColor: '#D8A880' },
@@ -94,7 +102,7 @@ export class CosmicConstants {
   }
 
   // ========== 行星类型颜色映射 ==========
-  static readonly PLANET_COLORS: Record<string, { color: string, glowColor: string }> = {
+  static readonly PLANET_COLORS: Record<string, ColorPair> = {
     'TERRESTRIAL': { color: '#8B7355', glowColor: '#A08060' },
     'GAS_GIANT': { color: '#C8A86E', glowColor: '#E0C080' },
     'ICE_WORLD': { color: '#88CCEE', glowColor: '#AAEEFF' },
@@ -104,7 +112,7 @@ export class CosmicConstants {
   }
 
   // ========== 恒星类型颜色映射 ==========
-  static readonly STAR_COLORS: Record<string, { color: string, glowColor: string }> = {
+  static readonly STAR_COLORS: Record<string, ColorPair> = {
     'MAIN_SEQUENCE': { color: '#FFE8A0', glowColor: '#FFD700' },
     'GIANT': { color: '#FFCC66', glowColor: '#FF9900' },
     'SUPERGIANT': { color: '#FFD700', glowColor: '#FF8800' },

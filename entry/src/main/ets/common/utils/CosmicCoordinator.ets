@@ -85,11 +85,14 @@ export class CosmicCoordinator {
     let closestDist: number = hitRadius
 
     for (const entity of entities) {
-      const [ex, ey, scale] = this.project3Dto2D(
+      const projected = this.project3Dto2D(
         entity.positionX, entity.positionY, entity.positionZ
       )
+      const ex = projected[0]
+      const ey = projected[1]
+      const sc = projected[2]
       const dist = MathUtils.distance(screenX, screenY, ex, ey)
-      const effectiveRadius = entity.size * scale + 10  // 添加10px缓冲区
+      const effectiveRadius = entity.size * sc + 10  // 添加10px缓冲区
 
       if (dist < effectiveRadius && dist < closestDist) {
         closestDist = dist

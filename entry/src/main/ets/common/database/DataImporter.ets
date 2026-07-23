@@ -8,6 +8,45 @@ import { Poem } from '../../model/Poem'
 import { CosmicLayoutEngine } from '../../service/CosmicLayoutEngine'
 import { DatabaseConstants } from '../constants/DatabaseConstants'
 
+/** Raw JSON data interfaces for strict-mode JSON.parse casting */
+interface RawDynastyData {
+  name?: string
+  dynastyName?: string
+  periodStart?: number
+  periodEnd?: number
+  description?: string
+  size?: number
+  color?: string
+  glowColor?: string
+  galaxyShape?: string
+}
+
+interface RawPoemData {
+  title?: string
+  content?: string
+  tags?: string
+  appreciation?: string
+  planetType?: string
+  color?: string
+  glowColor?: string
+}
+
+interface RawPoetData {
+  name?: string
+  courtesyName?: string
+  biography?: string
+  starType?: string
+  size?: number
+  color?: string
+  glowColor?: string
+  poems?: RawPoemData[]
+}
+
+interface RawDataFile {
+  dynasty?: RawDynastyData
+  poets?: RawPoetData[]
+}
+
 /**
  * 数据导入器 — 负责将 rawfile 中的 JSON 数据导入到 SQLite
  */
@@ -43,7 +82,7 @@ export class DataImporter {
         const count = await this.importFile(fileName)
         totalPoems += count
         console.info(`[DataImporter] Imported ${count} poems from ${fileName}`)
-      } catch (e) {
+      } catch (e: Error) {
         console.error(`[DataImporter] Failed to import ${fileName}: ${JSON.stringify(e)}`)
       }
     }
@@ -56,13 +95,13 @@ export class DataImporter {
    * 导入单个 JSON 文件
    */
   private async importFile(fileName: string): Promise<number> {
-    const rawFileData = await this.context.resourceManager.getRawFileContent(
+    const rawFileData: Uint8Array = await this.context.resourceManager.getRawFileContent(
       `data/${fileName}`
     )
 
     const decoder = new util.TextDecoder('utf-8')
-    const jsonStr = decoder.decodeWithStream(rawFileData, {})
-    const data = JSON.parse(jsonStr)
+    const jsonStr: string = decoder.decodeToString(rawFileData)
+    const data: RawDataFile = JSON.parse(jsonStr) as RawDataFile
 
     if (!data.dynasty || !data.poets) {
       throw new Error(`Invalid data format in ${fileName}`)
@@ -70,7 +109,7 @@ export class DataImporter {
 
     // 1. 为星系计算空间位置
     const galaxyLayout = this.layoutEngine.getGalaxyLayout(fileName)
-    const dynastyData = data.dynasty
+    const dynastyData: RawDynastyData = data.dynasty as RawDynastyData
     const dynasty = new Dynasty({
       name: dynastyData.name || fileName,
       dynastyName: dynastyData.dynastyName || fileName,
@@ -102,7 +141,7 @@ export class DataImporter {
 
     // 3. 遍历诗人
     for (let pi = 0; pi < data.poets.length; pi++) {
-      const poetData = data.poets[pi]
+      const poetData: RawPoetData = data.poets[pi] as RawPoetData
 
       // 计算恒星在星系中的位置
       const starPosition = this.layoutEngine.getStarInGalaxyPosition(
@@ -131,16 +170,16 @@ export class DataImporter {
       const poetId = await this.insertPoet(poet)
 
       // 4. 遍历诗词
-      const poems = poetData.poems || []
+      const poems: RawPoemData[] = poetData.poems || []
       for (let pj = 0; pj < poems.length; pj++) {
-        const poemData = poems[pj]
+        const poemData: RawPoemData = poems[pj] as RawPoemData
 
         // 计算行星在恒星系中的位置
         const planetPos = this.layoutEngine.getPlanetAroundStarPosition(
           pj, poems.length, starPosition.x, starPosition.y
         )
 
-        const planetType = poemData.planetType || 'TERRESTRIAL'
+        const planetType: string = poemData.planetType || 'TERRESTRIAL'
 
         const poem = new Poem({
           title: poemData.title || '',

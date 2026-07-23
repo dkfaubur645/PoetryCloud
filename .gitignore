@@ -34,3 +34,6 @@ keystore/
 # Temporary files
 *.log
 *.tmp
+
+# Build output
+/entry/build/

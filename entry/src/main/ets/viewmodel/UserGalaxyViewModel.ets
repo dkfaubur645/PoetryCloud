@@ -1,10 +1,8 @@
 import { Poem } from '../model/Poem'
+import { relationalStore } from '@kit.RelationalStore'
 import { DatabaseManager } from '../common/database/DatabaseManager'
 import { PoemDao } from '../common/database/PoemDao'
 
-/**
- * 用户星系视图模型
- */
 @Observed
 export class UserGalaxyViewModel {
   poems: Poem[] = []
@@ -15,14 +13,13 @@ export class UserGalaxyViewModel {
 
   async loadUserPoems(): Promise<void> {
     this.isLoading = true
-    const store = DatabaseManager.getInstance().getStore()
+    const store: relationalStore.RdbStore | null = DatabaseManager.getInstance().getStore()
     if (!store) return
-
     this.poemDao = new PoemDao(store)
     this.poems = await this.poemDao.getPoemsByUserId(this.currentUserId)
-
-    // 计算总赞
-    this.totalLikes = this.poems.reduce((sum, p) => sum + p.likeCount, 0)
+    let likes: number = 0
+    for (let i = 0; i < this.poems.length; i++) { likes += this.poems[i].likeCount }
+    this.totalLikes = likes
     this.isLoading = false
   }
 }

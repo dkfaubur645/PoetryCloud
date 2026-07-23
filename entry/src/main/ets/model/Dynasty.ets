@@ -38,7 +38,23 @@ export class Dynasty implements CosmicEntity {
 
   constructor(data?: Partial<Dynasty>) {
     if (data) {
-      Object.assign(this, data)
+      if (data.id !== undefined) this.id = data.id
+      if (data.type !== undefined) this.type = data.type
+      if (data.name !== undefined) this.name = data.name
+      if (data.dynastyName !== undefined) this.dynastyName = data.dynastyName
+      if (data.periodStart !== undefined) this.periodStart = data.periodStart
+      if (data.periodEnd !== undefined) this.periodEnd = data.periodEnd
+      if (data.description !== undefined) this.description = data.description
+      if (data.positionX !== undefined) this.positionX = data.positionX
+      if (data.positionY !== undefined) this.positionY = data.positionY
+      if (data.positionZ !== undefined) this.positionZ = data.positionZ
+      if (data.size !== undefined) this.size = data.size
+      if (data.color !== undefined) this.color = data.color
+      if (data.glowColor !== undefined) this.glowColor = data.glowColor
+      if (data.rotationSpeed !== undefined) this.rotationSpeed = data.rotationSpeed
+      if (data.starCount !== undefined) this.starCount = data.starCount
+      if (data.poemCount !== undefined) this.poemCount = data.poemCount
+      if (data.galaxyShape !== undefined) this.galaxyShape = data.galaxyShape
     }
   }
 }

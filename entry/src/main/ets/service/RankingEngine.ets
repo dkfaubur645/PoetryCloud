@@ -52,16 +52,16 @@ export class RankingEngine {
    */
   rankPoems(poems: Poem[]): RankedPoem[] {
     const now = Date.now()
-    return poems
-      .map(p => ({
-        poem: p,
-        score: this.calculateScore(p, now)
-      }))
-      .sort((a, b) => b.score - a.score)
-      .map((item, index) => ({
-        ...item,
-        rank: index + 1
-      }))
+    const scored: { poem: Poem; score: number }[] = []
+    for (const p of poems) {
+      scored.push({ poem: p, score: this.calculateScore(p, now) })
+    }
+    scored.sort((a: { poem: Poem; score: number }, b: { poem: Poem; score: number }) => b.score - a.score)
+    const result: RankedPoem[] = []
+    for (let i = 0; i < scored.length; i++) {
+      result.push({ poem: scored[i].poem, score: scored[i].score, rank: i + 1 })
+    }
+    return result
   }
 
   /**

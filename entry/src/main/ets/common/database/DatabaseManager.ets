@@ -74,7 +74,7 @@ export class DatabaseManager {
     if (!this.rdbStore) return true
 
     try {
-      const resultSet = await this.rdbStore.querySql(
+      const resultSet: relationalStore.ResultSet = await this.rdbStore.querySql(
         'SELECT COUNT(*) as count FROM dynasties'
       )
       if (resultSet.goToFirstRow()) {
@@ -84,7 +84,7 @@ export class DatabaseManager {
       }
       resultSet.close()
       return true
-    } catch (e) {
+    } catch (_e: Error) {
       return true
     }
   }

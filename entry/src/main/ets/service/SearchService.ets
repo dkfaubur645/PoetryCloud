@@ -60,7 +60,7 @@ export class SearchService {
   async search(keyword: string): Promise<SearchResultItem[]> {
     const poemResults = await this.searchPoems(keyword)
     const poetResults = await this.searchPoets(keyword)
-    return [...poetResults, ...poemResults]
+    return poetResults.concat(poemResults)
   }
 }
 

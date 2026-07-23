@@ -20,9 +20,12 @@ export class GalaxyRenderer {
     coordinator: CosmicCoordinator,
     dt: number
   ): void {
-    const [cx, cy, scale] = coordinator.project3Dto2D(
+    const projected = coordinator.project3Dto2D(
       galaxy.positionX, galaxy.positionY, galaxy.positionZ
     )
+    const cx = projected[0]
+    const cy = projected[1]
+    const scale = projected[2]
 
     // 视锥裁剪
     if (cx < -200 || cy < -200 ||

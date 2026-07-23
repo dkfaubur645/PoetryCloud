@@ -1,9 +1,5 @@
 {
-  "modelVersion": "5.0.0",
+  "modelVersion": "6.1.1",
   "description": "诗云 - 诗词与宇宙天文有机融合的鸿蒙应用",
-  "dependencies": {},
-  "devDependencies": {
-    "@ohos/hvigor-ohos-plugin": "5.0.0",
-    "@ohos/hvigor": "5.0.0"
-  }
+  "dependencies": {}
 }

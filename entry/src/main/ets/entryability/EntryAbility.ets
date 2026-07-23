@@ -9,7 +9,7 @@ export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, TAG, 'PoetryCloud EntryAbility onCreate')
     // 设置全局上下文，供数据库初始化使用
-    AppStorage.setOrCreate<UIAbilityContext>('abilityContext', this.context)
+    AppStorage.setOrCreate<Object>('abilityContext', this.context)
   }
 
   onDestroy(): void {

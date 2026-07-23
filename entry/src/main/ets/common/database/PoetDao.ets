@@ -18,7 +18,7 @@ export class PoetDao {
     const predicates = new relationalStore.RdbPredicates('poets')
     predicates.equalTo('dynasty_id', dynastyId)
     predicates.orderByAsc('id')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poets: Poet[] = []
     while (resultSet.goToNextRow()) {
       poets.push(this.rowToPoet(resultSet))
@@ -33,7 +33,7 @@ export class PoetDao {
   async getPoetById(id: number): Promise<Poet | null> {
     const predicates = new relationalStore.RdbPredicates('poets')
     predicates.equalTo('id', id)
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     let poet: Poet | null = null
     if (resultSet.goToFirstRow()) {
       poet = this.rowToPoet(resultSet)
@@ -48,7 +48,7 @@ export class PoetDao {
   async searchPoets(keyword: string): Promise<Poet[]> {
     const sql = `SELECT * FROM poets WHERE name LIKE ? OR courtesy_name LIKE ? LIMIT 20`
     const pattern = `%${keyword}%`
-    const resultSet = await this.store.querySql(sql, [pattern, pattern])
+    const resultSet: relationalStore.ResultSet = await this.store.querySql(sql, [pattern, pattern])
     const poets: Poet[] = []
     while (resultSet.goToNextRow()) {
       poets.push(this.rowToPoet(resultSet))
@@ -96,7 +96,7 @@ export class PoetDao {
   async getAllPoets(): Promise<Poet[]> {
     const predicates = new relationalStore.RdbPredicates('poets')
     predicates.orderByAsc('id')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const poets: Poet[] = []
     while (resultSet.goToNextRow()) {
       poets.push(this.rowToPoet(resultSet))

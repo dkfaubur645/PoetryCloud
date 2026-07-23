@@ -1,6 +1,7 @@
 import { router } from '@kit.ArkUI'
 import { StarViewModel } from '../viewmodel/StarViewModel'
 import { PlanetType } from '../model/CosmicEntity'
+import { Poem } from '../model/Poem'
 
 /**
  * 恒星详情页
@@ -222,4 +223,3 @@ struct StarDetailPage {
   }
 }
 
-import { Poem } from '../model/Poem'

@@ -1,18 +1,33 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\12089\\.ohos\\config\\default_PoetryCloud_JIe7YulnkscOhoAu58lDtP_wrExSeQiBRchlOZ98Apg=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B85E841BAF10A36A1CB0CA03E1C5FE2DA79C896FBF039A3FCB51C9091D7A8EF5178C6A198CBD349",
+          "profile": "C:\\Users\\12089\\.ohos\\config\\default_PoetryCloud_JIe7YulnkscOhoAu58lDtP_wrExSeQiBRchlOZ98Apg=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\12089\\.ohos\\config\\default_PoetryCloud_JIe7YulnkscOhoAu58lDtP_wrExSeQiBRchlOZ98Apg=.p12",
+          "storePassword": "0000001B6E11D8193E2CC47E3D609657452C6F70A8ED6BC20E804E71712361256E7AB93B929655EA42174D"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "6.1.1(24)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
             "caseSensitiveCheck": true,
             "useNormalizedOHMUrl": true
           }
-        }
+        },
+        "targetSdkVersion": "6.1.1(24)"
       }
     ],
     "buildModeSet": [

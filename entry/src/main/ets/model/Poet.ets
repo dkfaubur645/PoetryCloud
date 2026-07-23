@@ -36,7 +36,22 @@ export class Poet implements CosmicEntity {
 
   constructor(data?: Partial<Poet>) {
     if (data) {
-      Object.assign(this, data)
+      if (data.id !== undefined) this.id = data.id
+      if (data.type !== undefined) this.type = data.type
+      if (data.name !== undefined) this.name = data.name
+      if (data.courtesyName !== undefined) this.courtesyName = data.courtesyName
+      if (data.dynastyId !== undefined) this.dynastyId = data.dynastyId
+      if (data.biography !== undefined) this.biography = data.biography
+      if (data.positionX !== undefined) this.positionX = data.positionX
+      if (data.positionY !== undefined) this.positionY = data.positionY
+      if (data.positionZ !== undefined) this.positionZ = data.positionZ
+      if (data.size !== undefined) this.size = data.size
+      if (data.color !== undefined) this.color = data.color
+      if (data.glowColor !== undefined) this.glowColor = data.glowColor
+      if (data.rotationSpeed !== undefined) this.rotationSpeed = data.rotationSpeed
+      if (data.poemCount !== undefined) this.poemCount = data.poemCount
+      if (data.totalLikes !== undefined) this.totalLikes = data.totalLikes
+      if (data.starType !== undefined) this.starType = data.starType
     }
   }
 }

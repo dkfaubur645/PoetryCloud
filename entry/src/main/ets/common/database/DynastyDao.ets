@@ -17,7 +17,7 @@ export class DynastyDao {
   async getAllDynasties(): Promise<Dynasty[]> {
     const predicates = new relationalStore.RdbPredicates('dynasties')
     predicates.orderByAsc('id')
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     const dynasties: Dynasty[] = []
     while (resultSet.goToNextRow()) {
       dynasties.push(this.rowToDynasty(resultSet))
@@ -32,7 +32,7 @@ export class DynastyDao {
   async getDynastyById(id: number): Promise<Dynasty | null> {
     const predicates = new relationalStore.RdbPredicates('dynasties')
     predicates.equalTo('id', id)
-    const resultSet = await this.store.query(predicates)
+    const resultSet: relationalStore.ResultSet = await this.store.query(predicates)
     let dynasty: Dynasty | null = null
     if (resultSet.goToFirstRow()) {
       dynasty = this.rowToDynasty(resultSet)

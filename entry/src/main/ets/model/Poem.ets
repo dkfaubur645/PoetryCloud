@@ -47,9 +47,37 @@ export class Poem implements CosmicEntity {
   /** 朝代名（查询时联表填充，不存库） */
   dynastyName: string = ''
 
+  /**
+   * 实现 CosmicEntity.name — 返回诗词标题
+   */
+  get name(): string {
+    return this.title
+  }
+
   constructor(data?: Partial<Poem>) {
     if (data) {
-      Object.assign(this, data)
+      if (data.id !== undefined) this.id = data.id
+      if (data.type !== undefined) this.type = data.type
+      if (data.title !== undefined) this.title = data.title
+      if (data.poetId !== undefined) this.poetId = data.poetId
+      if (data.dynastyId !== undefined) this.dynastyId = data.dynastyId
+      if (data.content !== undefined) this.content = data.content
+      if (data.tags !== undefined) this.tags = data.tags
+      if (data.appreciation !== undefined) this.appreciation = data.appreciation
+      if (data.isUserCreated !== undefined) this.isUserCreated = data.isUserCreated
+      if (data.userId !== undefined) this.userId = data.userId
+      if (data.createdAt !== undefined) this.createdAt = data.createdAt
+      if (data.positionX !== undefined) this.positionX = data.positionX
+      if (data.positionY !== undefined) this.positionY = data.positionY
+      if (data.positionZ !== undefined) this.positionZ = data.positionZ
+      if (data.size !== undefined) this.size = data.size
+      if (data.color !== undefined) this.color = data.color
+      if (data.glowColor !== undefined) this.glowColor = data.glowColor
+      if (data.rotationSpeed !== undefined) this.rotationSpeed = data.rotationSpeed
+      if (data.likeCount !== undefined) this.likeCount = data.likeCount
+      if (data.planetType !== undefined) this.planetType = data.planetType
+      if (data.poetName !== undefined) this.poetName = data.poetName
+      if (data.dynastyName !== undefined) this.dynastyName = data.dynastyName
     }
   }
 
