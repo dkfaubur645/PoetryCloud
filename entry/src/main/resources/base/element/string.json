@@ -1,0 +1,164 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "诗云应用入口模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "诗云主界面"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "诗云"
+    },
+    {
+      "name": "vibrate_permission_reason",
+      "value": "用于天体选中时的触觉反馈"
+    },
+    {
+      "name": "tab_cosmos",
+      "value": "宇宙"
+    },
+    {
+      "name": "tab_my_galaxy",
+      "value": "我的星系"
+    },
+    {
+      "name": "tab_ranking",
+      "value": "排行"
+    },
+    {
+      "name": "tab_create",
+      "value": "创作"
+    },
+    {
+      "name": "btn_enter_galaxy",
+      "value": "进入星系"
+    },
+    {
+      "name": "btn_enter_star",
+      "value": "进入恒星系"
+    },
+    {
+      "name": "btn_read_poem",
+      "value": "品读"
+    },
+    {
+      "name": "btn_like",
+      "value": "点赞"
+    },
+    {
+      "name": "btn_publish",
+      "value": "发布到星空"
+    },
+    {
+      "name": "btn_my_galaxy",
+      "value": "我的星系"
+    },
+    {
+      "name": "btn_ranking",
+      "value": "排行榜"
+    },
+    {
+      "name": "btn_create",
+      "value": "创作"
+    },
+    {
+      "name": "hint_poem_title",
+      "value": "诗名"
+    },
+    {
+      "name": "hint_poem_content",
+      "value": "在此挥毫泼墨..."
+    },
+    {
+      "name": "hint_author_name",
+      "value": "署名"
+    },
+    {
+      "name": "hint_select_dynasty",
+      "value": "选择流派"
+    },
+    {
+      "name": "label_galaxy",
+      "value": "星系"
+    },
+    {
+      "name": "label_star",
+      "value": "恒星"
+    },
+    {
+      "name": "label_planet",
+      "value": "行星"
+    },
+    {
+      "name": "label_poems",
+      "value": "首诗篇"
+    },
+    {
+      "name": "label_likes",
+      "value": "次赞"
+    },
+    {
+      "name": "msg_no_poems",
+      "value": "暂无诗篇"
+    },
+    {
+      "name": "msg_create_first",
+      "value": "创作你的第一首诗，开启你的星系"
+    },
+    {
+      "name": "msg_publish_success",
+      "value": "你的诗已化为星辰"
+    },
+    {
+      "name": "msg_data_loading",
+      "value": "正在展开宇宙画卷..."
+    },
+    {
+      "name": "title_ranking",
+      "value": "诗词排行 · 璀璨星云"
+    },
+    {
+      "name": "title_my_galaxy",
+      "value": "我的星系"
+    },
+    {
+      "name": "title_create_poem",
+      "value": "创作诗篇"
+    },
+    {
+      "name": "title_hot_nebula",
+      "value": "热门星云"
+    },
+    {
+      "name": "title_new_nebula",
+      "value": "新星云"
+    },
+    {
+      "name": "tag_tang",
+      "value": "唐"
+    },
+    {
+      "name": "tag_song",
+      "value": "宋"
+    },
+    {
+      "name": "tag_yuan",
+      "value": "元"
+    },
+    {
+      "name": "tag_ming",
+      "value": "明"
+    },
+    {
+      "name": "tag_qing",
+      "value": "清"
+    },
+    {
+      "name": "tag_user",
+      "value": "当代"
+    }
+  ]
+}

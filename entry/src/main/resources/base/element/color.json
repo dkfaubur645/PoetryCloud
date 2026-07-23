@@ -1,0 +1,92 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#0A0A1A"
+    },
+    {
+      "name": "cosmic_background",
+      "value": "#0A0A1A"
+    },
+    {
+      "name": "cosmic_deep_space",
+      "value": "#050515"
+    },
+    {
+      "name": "star_primary",
+      "value": "#FFD700"
+    },
+    {
+      "name": "star_secondary",
+      "value": "#88CCFF"
+    },
+    {
+      "name": "nebula_purple",
+      "value": "#8844AA"
+    },
+    {
+      "name": "nebula_blue",
+      "value": "#4466CC"
+    },
+    {
+      "name": "nebula_pink",
+      "value": "#CC6699"
+    },
+    {
+      "name": "nebula_teal",
+      "value": "#44AAAA"
+    },
+    {
+      "name": "galaxy_tang",
+      "value": "#E8A87C"
+    },
+    {
+      "name": "galaxy_song",
+      "value": "#88B8D0"
+    },
+    {
+      "name": "galaxy_yuan",
+      "value": "#C08060"
+    },
+    {
+      "name": "galaxy_ming",
+      "value": "#90A0B0"
+    },
+    {
+      "name": "galaxy_qing",
+      "value": "#A0A888"
+    },
+    {
+      "name": "galaxy_user",
+      "value": "#FF6B9D"
+    },
+    {
+      "name": "text_primary",
+      "value": "#E8E8F0"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#A0A0BB"
+    },
+    {
+      "name": "text_muted",
+      "value": "#606080"
+    },
+    {
+      "name": "panel_background",
+      "value": "#151528CC"
+    },
+    {
+      "name": "button_primary",
+      "value": "#4466CC"
+    },
+    {
+      "name": "button_like",
+      "value": "#FF4477"
+    },
+    {
+      "name": "white",
+      "value": "#FFFFFF"
+    }
+  ]
+}

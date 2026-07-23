@@ -1,0 +1,36 @@
+# HarmonyOS NEXT Build
+/build/
+/.hvigor/
+/.idea/
+/node_modules/
+/oh_modules/
+/local.properties
+/.test_results/
+/.appanalyzer/
+
+# DevEco Studio
+*.iml
+.gradle/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Build outputs
+*.hap
+*.app
+*.hsp
+*.har
+
+# Signing keys (CRITICAL - never commit these)
+*.p12
+*.p7b
+*.csr
+*.cer
+keystore/
+
+# Temporary files
+*.log
+*.tmp
