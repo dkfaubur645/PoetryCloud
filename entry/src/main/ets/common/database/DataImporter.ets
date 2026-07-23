@@ -1,4 +1,4 @@
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { resourceManager } from '@kit.LocalizationKit'
 import { common } from '@kit.AbilityKit'
 import { util } from '@kit.ArkTS'
@@ -82,7 +82,7 @@ export class DataImporter {
         const count = await this.importFile(fileName)
         totalPoems += count
         console.info(`[DataImporter] Imported ${count} poems from ${fileName}`)
-      } catch (e: Error) {
+      } catch (e) {
         console.error(`[DataImporter] Failed to import ${fileName}: ${JSON.stringify(e)}`)
       }
     }

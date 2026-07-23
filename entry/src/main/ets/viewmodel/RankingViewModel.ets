@@ -1,5 +1,5 @@
 import { Poem } from '../model/Poem'
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { DatabaseManager } from '../common/database/DatabaseManager'
 import { PoemDao } from '../common/database/PoemDao'
 import { RankingEngine, RankedPoem } from '../service/RankingEngine'

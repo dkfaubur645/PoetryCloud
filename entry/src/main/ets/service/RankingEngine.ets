@@ -1,6 +1,14 @@
 import { Poem } from '../model/Poem'
 
 /**
+ * 评分临时结构
+ */
+interface ScoredPoem {
+  poem: Poem
+  score: number
+}
+
+/**
  * 排名计算引擎
  * 综合多个因素计算诗词热度分数
  */
@@ -52,14 +60,16 @@ export class RankingEngine {
    */
   rankPoems(poems: Poem[]): RankedPoem[] {
     const now = Date.now()
-    const scored: { poem: Poem; score: number }[] = []
+    const scored: ScoredPoem[] = []
     for (const p of poems) {
-      scored.push({ poem: p, score: this.calculateScore(p, now) })
+      const sp: ScoredPoem = { poem: p, score: this.calculateScore(p, now) }
+      scored.push(sp)
     }
-    scored.sort((a: { poem: Poem; score: number }, b: { poem: Poem; score: number }) => b.score - a.score)
+    scored.sort((a: ScoredPoem, b: ScoredPoem) => b.score - a.score)
     const result: RankedPoem[] = []
     for (let i = 0; i < scored.length; i++) {
-      result.push({ poem: scored[i].poem, score: scored[i].score, rank: i + 1 })
+      const rp: RankedPoem = { poem: scored[i].poem, score: scored[i].score, rank: i + 1 }
+      result.push(rp)
     }
     return result
   }

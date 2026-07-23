@@ -1,6 +1,6 @@
 import { Poem } from '../model/Poem'
 import { PlanetType } from '../model/CosmicEntity'
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { DatabaseManager } from '../common/database/DatabaseManager'
 import { PoemDao } from '../common/database/PoemDao'
 import { CosmicLayoutEngine, Position3D, GalaxyLayoutResult } from '../service/CosmicLayoutEngine'

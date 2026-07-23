@@ -1,6 +1,6 @@
 import { Dynasty } from '../model/Dynasty'
 import { Poet } from '../model/Poet'
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { DatabaseManager } from '../common/database/DatabaseManager'
 import { DynastyDao } from '../common/database/DynastyDao'
 import { PoetDao } from '../common/database/PoetDao'

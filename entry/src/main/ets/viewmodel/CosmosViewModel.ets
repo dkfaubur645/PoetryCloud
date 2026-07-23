@@ -1,20 +1,16 @@
 import { Dynasty } from '../model/Dynasty'
 import { Poet } from '../model/Poet'
 import { Poem } from '../model/Poem'
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { DatabaseManager } from '../common/database/DatabaseManager'
 import { DynastyDao } from '../common/database/DynastyDao'
 import { PoetDao } from '../common/database/PoetDao'
 import { PoemDao } from '../common/database/PoemDao'
-import { CosmicCoordinator, HitTestEntity } from '../common/utils/CosmicCoordinator'
+import { CosmicCoordinator, HitTestEntity, HitTestResult } from '../common/utils/CosmicCoordinator'
 import { CosmosCanvasDataProvider } from '../components/cosmic/CosmicCanvas'
 import { CosmosViewModelInterface } from '../components/cosmic/CosmicTouchHandler'
 import { CosmicConstants } from '../common/constants/CosmicConstants'
 
-export interface CosmosHitResult {
-  id: number
-  type: string
-}
 
 export interface SelectedEntity {
   id: number
@@ -120,7 +116,7 @@ export class CosmosViewModel implements CosmosCanvasDataProvider, CosmosViewMode
     this.selectedEntity = null
   }
 
-  onEntityTap(hitResult: CosmosHitResult): void {
+  onEntityTap(hitResult: HitTestResult): void {
     this.selectEntity(hitResult.type, hitResult.id)
   }
 }

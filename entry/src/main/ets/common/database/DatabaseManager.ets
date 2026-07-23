@@ -1,4 +1,4 @@
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { common } from '@kit.AbilityKit'
 import { DatabaseConstants } from '../constants/DatabaseConstants'
 
@@ -84,7 +84,7 @@ export class DatabaseManager {
       }
       resultSet.close()
       return true
-    } catch (_e: Error) {
+    } catch (_e) {
       return true
     }
   }

@@ -1,4 +1,4 @@
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { Poet } from '../../model/Poet'
 
 /**

@@ -1,4 +1,4 @@
-import { relationalStore } from '@kit.RelationalStore'
+import relationalStore from '@ohos.data.relationalStore'
 import { Poem } from '../../model/Poem'
 
 /**
@@ -219,10 +219,10 @@ export class PoemDao {
     // 联表查询字段（可能不存在，安全读取）
     try {
       poem.poetName = row.getString(row.getColumnIndex('poet_name'))
-    } catch (_e: Error) { /* 字段不存在时忽略 */ }
+    } catch (_e) { /* 字段不存在时忽略 */ }
     try {
       poem.dynastyName = row.getString(row.getColumnIndex('dynasty_name'))
-    } catch (_e: Error) { /* 字段不存在时忽略 */ }
+    } catch (_e) { /* 字段不存在时忽略 */ }
 
     return poem
   }
