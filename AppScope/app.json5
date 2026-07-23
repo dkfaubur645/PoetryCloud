@@ -6,12 +6,12 @@
     "versionName": "1.0.0",
     "icon": "$media:app_icon",
     "label": "$string:app_name",
-    "targetAPIVersion": 24,
-    "minAPIVersion": 24,
-    "apiReleaseType": "Release1",
+    "targetAPIVersion": 23,
+    "minAPIVersion": 23,
+    "apiReleaseType": "Release",
     "debug": false,
     "car": {
-      "minAPIVersion": 24
+      "minAPIVersion": 23
     }
   }
 }
