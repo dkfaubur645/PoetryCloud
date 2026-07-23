@@ -73,9 +73,9 @@ export class CosmicConstants {
 
   // ========== 渲染质量 ==========
   /** 背景星星数量 */
-  static readonly BACKGROUND_STAR_COUNT: number = 400
+  static readonly BACKGROUND_STAR_COUNT: number = 3000
   /** 星系粒子数量 */
-  static readonly GALAXY_PARTICLE_COUNT: number = 200
+  static readonly GALAXY_PARTICLE_COUNT: number = 400
   /** 星云粒子数量 */
   static readonly NEBULA_PARTICLE_COUNT: number = 150
   /** 渲染帧间隔（毫秒） */

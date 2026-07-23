@@ -40,7 +40,7 @@ export struct CosmicCanvas {
   private bgStarsCached: boolean = false
 
   aboutToAppear(): void {
-    this.backgroundStars.initialize(400, () =>
+    this.backgroundStars.initialize(CosmicConstants.BACKGROUND_STAR_COUNT, () =>
       ParticleSystem.createBackgroundStar()
     )
   }
@@ -133,49 +133,90 @@ export struct CosmicCanvas {
   }
 
   /**
-   * 第1层：深层星空背景（视差效果）
+   * 第1层：深层星空背景（星云美学）
    */
   private renderDeepSpace(
     ctx: CanvasRenderingContext2D,
     w: number, h: number
   ): void {
-    // 背景色填充
-    ctx.fillStyle = '#050518'
+    // 深空渐变背景（黑蓝→深紫→暗青）
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h)
+    bgGrad.addColorStop(0, '#030212')
+    bgGrad.addColorStop(0.3, '#06081E')
+    bgGrad.addColorStop(0.6, '#04061A')
+    bgGrad.addColorStop(1, '#020515')
+    ctx.fillStyle = bgGrad
     ctx.fillRect(0, 0, w, h)
 
-    // 渲染背景星点（使用粒子系统 + 视差）
-    const stars = this.backgroundStars.getParticles()
+    // 大尺度柔光星云（固定在屏幕上，营造"夜空有云"感）
+    const time = Date.now() * 0.00003
+    const bigNebulae: BigNebula[] = [
+      { x: w * 0.15, y: h * 0.25, r: w * 0.45, color: '#5533AA', alpha: 0.09 },
+      { x: w * 0.78, y: h * 0.55, r: w * 0.38, color: '#3355AA', alpha: 0.08 },
+      { x: w * 0.45, y: h * 0.72, r: w * 0.50, color: '#883366', alpha: 0.07 },
+      { x: w * 0.62, y: h * 0.18, r: w * 0.35, color: '#447788', alpha: 0.10 },
+      { x: w * 0.08, y: h * 0.70, r: w * 0.42, color: '#664488', alpha: 0.08 },
+      { x: w * 0.88, y: h * 0.85, r: w * 0.30, color: '#5566AA', alpha: 0.09 },
+    ]
+
+    for (const neb of bigNebulae) {
+      const driftX = Math.sin(time + neb.x * 0.01) * 12
+      const driftY = Math.cos(time + neb.y * 0.01) * 14
+      const g = ctx.createRadialGradient(
+        neb.x + driftX, neb.y + driftY, neb.r * 0.05,
+        neb.x + driftX, neb.y + driftY, neb.r
+      )
+      g.addColorStop(0, neb.color + '33')
+      g.addColorStop(0.3, neb.color + '15')
+      g.addColorStop(0.6, neb.color + '06')
+      g.addColorStop(1, 'transparent')
+      ctx.beginPath()
+      ctx.fillStyle = g
+      ctx.arc(neb.x + driftX, neb.y + driftY, neb.r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // 背景星点（3000颗，比原来400颗密集很多）
     const camX = this.coordinator.cameraX
     const camY = this.coordinator.cameraY
+    for (let i = 0; i < 2800; i++) {
+      const seed = i * 7919 + 17
+      let sx = ((seed * 6271 + 31) % 10000) / 10000 * w
+      let sy = ((seed * 5323 + 41) % 10000) / 10000 * h
 
-    for (const star of stars) {
-      // 视差因子（远处的星星移动更慢）
-      const parallax = 0.05
+      // 视差偏移
+      const parallax = 0.02 + ((seed % 100) / 100) * 0.06
+      sx = ((sx - camX * parallax) % w + w) % w
+      sy = ((sy - camY * parallax) % h + h) % h
 
-      // 计算屏幕位置（带视差偏移）
-      let sx = (star.x - camX * parallax) % w
-      let sy = (star.y - camY * parallax) % h
+      // 闪烁 + 颜色变化
+      const twinkle = 0.4 + 0.6 * Math.sin(Date.now() * 0.0015 + seed * 0.001)
+      const brightness = 0.15 + ((seed % 85) / 100) * 0.85
+      const alpha = Math.floor(brightness * twinkle * 255)
+      if (alpha < 20) continue
 
-      // 循环包裹（星空无限延伸效果）
-      if (sx < 0) sx += w
-      if (sy < 0) sy += h
-      if (sx >= w) sx -= w
-      if (sy >= h) sy -= h
+      // 颜色：大部分白+蓝白+少量暖色
+      const colorRoll = seed % 10
+      let r: number, g: number, b: number
+      if (colorRoll < 5) { r = 255; g = 255; b = 255 }
+      else if (colorRoll < 8) { r = 190; g = 210; b = 255 }
+      else if (colorRoll < 9) { r = 255; g = 235; b = 200 }
+      else { r = 255; g = 200; b = 200 }
 
-      // 呼吸效果
-      const twinkle = 0.5 + 0.5 * Math.sin(Date.now() * 0.002 + star.x * 0.01)
-      const alpha = star.opacity * (0.7 + 0.3 * twinkle)
+      const rr = Math.floor(r * brightness * twinkle).toString(16).padStart(2, '0')
+      const gg = Math.floor(g * brightness * twinkle).toString(16).padStart(2, '0')
+      const bb = Math.floor(b * brightness * twinkle).toString(16).padStart(2, '0')
+      ctx.fillStyle = '#' + rr + gg + bb
 
-      ctx.fillStyle = star.color +
-        Math.floor(alpha * 255).toString(16).padStart(2, '0')
-      ctx.fillRect(sx, sy, star.size, star.size)
+      const size = 0.3 + ((seed % 30) / 30) * 1.8
+      ctx.fillRect(sx, sy, size, size)
     }
 
     this.bgStarsCached = true
   }
 
   /**
-   * 第2层：星云气体
+   * 第2层：星云气体（增强版）— 星系周围的彩色光晕
    */
   private renderNebulae(
     ctx: CanvasRenderingContext2D,
@@ -183,31 +224,69 @@ export struct CosmicCanvas {
   ): void {
     const w = this.coordinator.viewportWidth
     const h = this.coordinator.viewportHeight
+    const time = Date.now() * 0.00006
+    const galaxies = this.viewModel.getAllGalaxies()
 
-    // 缓慢漂移的星云
-    const time = Date.now() * 0.0001
-    const nebulaPositions: NebulaPosition[] = [
-      { x: w * 0.2, y: h * 0.3, color: '#8844AA', size: 120 },
-      { x: w * 0.75, y: h * 0.6, color: '#4466CC', size: 100 },
-      { x: w * 0.5, y: h * 0.8, color: '#CC6699', size: 90 },
-      { x: w * 0.85, y: h * 0.2, color: '#44AAAA', size: 80 }
+    // 每个星系周围渲染星云光晕
+    for (const galaxy of galaxies) {
+      const projected = this.coordinator.project3Dto2D(
+        galaxy.positionX, galaxy.positionY, galaxy.positionZ
+      )
+      const gx = projected[0]
+      const gy = projected[1]
+      const scale = projected[2]
+
+      if (gx < -300 || gx > w + 300 || gy < -300 || gy > h + 300) continue
+
+      const nebulaR = Math.max(18, galaxy.size * scale * 2.2)
+      const driftX = Math.sin(time * 7 + galaxy.positionX * 0.01) * 8
+      const driftY = Math.cos(time * 9 + galaxy.positionY * 0.01) * 10
+
+      // 多层星云光晕
+      for (let layer = 0; layer < 3; layer++) {
+        const lr = nebulaR * (0.7 + layer * 0.6)
+        const lAlpha = (4 - layer).toString(16).padStart(2, '0')
+        const g = ctx.createRadialGradient(
+          gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr * 0.05,
+          gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr
+        )
+        g.addColorStop(0, galaxy.glowColor + lAlpha)
+        g.addColorStop(0.35, galaxy.color + '22')
+        g.addColorStop(0.7, galaxy.glowColor + '08')
+        g.addColorStop(1, 'transparent')
+        ctx.beginPath()
+        ctx.fillStyle = g
+        ctx.arc(gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
+    // 散布的独立星云团（不跟随星系）
+    const freeNebulae: NebulaPosition[] = [
+      { x: w * 0.18, y: h * 0.22, color: '#7755CC', size: 160 },
+      { x: w * 0.72, y: h * 0.58, color: '#3366BB', size: 140 },
+      { x: w * 0.48, y: h * 0.78, color: '#CC5588', size: 130 },
+      { x: w * 0.82, y: h * 0.15, color: '#449999', size: 110 },
+      { x: w * 0.35, y: h * 0.45, color: '#9966AA', size: 100 },
+      { x: w * 0.08, y: h * 0.85, color: '#5577AA', size: 120 },
+      { x: w * 0.62, y: h * 0.92, color: '#884488', size: 105 },
+      { x: w * 0.92, y: h * 0.42, color: '#6677CC', size: 115 },
     ]
 
-    for (const nebula of nebulaPositions) {
-      const driftX = Math.sin(time + nebula.x) * 15
-      const driftY = Math.cos(time + nebula.y) * 10
-
-      const gradient = ctx.createRadialGradient(
-        nebula.x + driftX, nebula.y + driftY, 0,
-        nebula.x + driftX, nebula.y + driftY, nebula.size
+    for (const neb of freeNebulae) {
+      const driftX = Math.sin(time * 5 + neb.x * 0.02) * 22
+      const driftY = Math.cos(time * 7 + neb.y * 0.02) * 18
+      const g = ctx.createRadialGradient(
+        neb.x + driftX, neb.y + driftY, neb.size * 0.03,
+        neb.x + driftX, neb.y + driftY, neb.size
       )
-      gradient.addColorStop(0, nebula.color + '30')
-      gradient.addColorStop(0.5, nebula.color + '10')
-      gradient.addColorStop(1, 'transparent')
-
+      g.addColorStop(0, neb.color + '28')
+      g.addColorStop(0.3, neb.color + '12')
+      g.addColorStop(0.6, neb.color + '05')
+      g.addColorStop(1, 'transparent')
       ctx.beginPath()
-      ctx.fillStyle = gradient
-      ctx.arc(nebula.x + driftX, nebula.y + driftY, nebula.size, 0, Math.PI * 2)
+      ctx.fillStyle = g
+      ctx.arc(neb.x + driftX, neb.y + driftY, neb.size, 0, Math.PI * 2)
       ctx.fill()
     }
   }
@@ -447,4 +526,12 @@ export interface CosmosCanvasDataProvider {
   getAllGalaxies(): Dynasty[]
   getAllStars(): Poet[]
   getAllPlanets(): Poem[]
+}
+
+interface BigNebula {
+  x: number; y: number; r: number; color: string; alpha: number
+}
+
+interface NebulaPosition {
+  x: number; y: number; color: string; size: number
 }
