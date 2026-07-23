@@ -522,16 +522,16 @@ interface NebulaPosition {
   size: number
 }
 
+interface BigNebula {
+  x: number
+  y: number
+  r: number
+  color: string
+  alpha: number
+}
+
 export interface CosmosCanvasDataProvider {
   getAllGalaxies(): Dynasty[]
   getAllStars(): Poet[]
   getAllPlanets(): Poem[]
-}
-
-interface BigNebula {
-  x: number; y: number; r: number; color: string; alpha: number
-}
-
-interface NebulaPosition {
-  x: number; y: number; color: string; size: number
 }

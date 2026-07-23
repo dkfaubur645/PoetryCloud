@@ -37,3 +37,4 @@ keystore/
 
 # Build output
 /entry/build/
+fix_errors.js
