@@ -1,14 +1,13 @@
 import relationalStore from '@ohos.data.relationalStore'
-import { resourceManager } from '@kit.LocalizationKit'
 import { common } from '@kit.AbilityKit'
 import { util } from '@kit.ArkTS'
 import { Dynasty } from '../../model/Dynasty'
 import { Poet } from '../../model/Poet'
 import { Poem } from '../../model/Poem'
+import { GalaxyShape, StarType, PlanetType } from '../../model/CosmicEntity'
 import { CosmicLayoutEngine } from '../../service/CosmicLayoutEngine'
 import { DatabaseConstants } from '../constants/DatabaseConstants'
 
-/** Raw JSON data interfaces for strict-mode JSON.parse casting */
 interface RawDynastyData {
   name?: string
   dynastyName?: string
@@ -47,15 +46,11 @@ interface RawDataFile {
   poets?: RawPoetData[]
 }
 
-/**
- * 数据导入器 — 负责将 rawfile 中的 JSON 数据导入到 SQLite
- */
 export class DataImporter {
   private context: common.UIAbilityContext
   private store: relationalStore.RdbStore
   private layoutEngine: CosmicLayoutEngine
 
-  /** rawfile 数据文件列表 */
   private static readonly DATA_FILES = [
     'dynasties_tang.json',
     'dynasties_song.json',
@@ -70,142 +65,114 @@ export class DataImporter {
     this.layoutEngine = new CosmicLayoutEngine()
   }
 
-  /**
-   * 导入所有内置诗词数据
-   * @returns 导入的诗词总数
-   */
   async importAll(): Promise<number> {
     let totalPoems = 0
-
     for (const fileName of DataImporter.DATA_FILES) {
       try {
         const count = await this.importFile(fileName)
         totalPoems += count
-        console.info(`[DataImporter] Imported ${count} poems from ${fileName}`)
       } catch (e) {
-        console.error(`[DataImporter] Failed to import ${fileName}: ${JSON.stringify(e)}`)
+        console.error('Failed to import ' + fileName)
       }
     }
-
-    console.info(`[DataImporter] Total imported: ${totalPoems} poems`)
     return totalPoems
   }
 
-  /**
-   * 导入单个 JSON 文件
-   */
   private async importFile(fileName: string): Promise<number> {
-    const rawFileData: Uint8Array = await this.context.resourceManager.getRawFileContent(
-      `data/${fileName}`
-    )
-
+    const rawFileData: Uint8Array = await this.context.resourceManager.getRawFileContent('data/' + fileName)
     const decoder = new util.TextDecoder('utf-8')
     const jsonStr: string = decoder.decodeToString(rawFileData)
     const data: RawDataFile = JSON.parse(jsonStr) as RawDataFile
 
     if (!data.dynasty || !data.poets) {
-      throw new Error(`Invalid data format in ${fileName}`)
+      throw new Error('Invalid data format in ' + fileName)
     }
 
-    // 1. 为星系计算空间位置
     const galaxyLayout = this.layoutEngine.getGalaxyLayout(fileName)
-    const dynastyData: RawDynastyData = data.dynasty as RawDynastyData
-    const dynasty = new Dynasty({
-      name: dynastyData.name || fileName,
-      dynastyName: dynastyData.dynastyName || fileName,
-      periodStart: dynastyData.periodStart || 0,
-      periodEnd: dynastyData.periodEnd || 0,
-      description: dynastyData.description || '',
-      positionX: galaxyLayout.x,
-      positionY: galaxyLayout.y,
-      positionZ: galaxyLayout.z,
-      size: dynastyData.size || 80,
-      color: dynastyData.color || galaxyLayout.color,
-      glowColor: dynastyData.glowColor || galaxyLayout.glowColor,
-      galaxyShape: dynastyData.galaxyShape || galaxyLayout.shape,
-      starCount: data.poets.length,
-      poemCount: 0
-    })
+    const dynastyData: RawDynastyData = data.dynasty
 
-    // 统计诗词总数
+    const dynasty = new Dynasty()
+    dynasty.name = dynastyData.name || fileName
+    dynasty.dynastyName = dynastyData.dynastyName || fileName
+    dynasty.periodStart = dynastyData.periodStart || 0
+    dynasty.periodEnd = dynastyData.periodEnd || 0
+    dynasty.description = dynastyData.description || ''
+    dynasty.positionX = galaxyLayout.x
+    dynasty.positionY = galaxyLayout.y
+    dynasty.positionZ = galaxyLayout.z
+    dynasty.size = dynastyData.size || 80
+    dynasty.color = dynastyData.color || galaxyLayout.color
+    dynasty.glowColor = dynastyData.glowColor || galaxyLayout.glowColor
+    const galaxyShapeStr: string = dynastyData.galaxyShape || galaxyLayout.shape
+    dynasty.galaxyShape = galaxyShapeStr as GalaxyShape
+    dynasty.starCount = data.poets.length
+    dynasty.poemCount = 0
+
     let totalPoemsInDynasty = 0
     for (const poetData of data.poets) {
       totalPoemsInDynasty += (poetData.poems || []).length
     }
     dynasty.poemCount = totalPoemsInDynasty
 
-    // 2. 插入星系
     const dynastyId = await this.insertDynasty(dynasty)
-
     let poemCount = 0
 
-    // 3. 遍历诗人
     for (let pi = 0; pi < data.poets.length; pi++) {
-      const poetData: RawPoetData = data.poets[pi] as RawPoetData
-
-      // 计算恒星在星系中的位置
+      const poetData: RawPoetData = data.poets[pi]
       const starPosition = this.layoutEngine.getStarInGalaxyPosition(
-        pi,
-        data.poets.length,
-        dynasty.positionX,
-        dynasty.positionY,
-        dynasty.size
+        pi, data.poets.length, dynasty.positionX, dynasty.positionY, dynasty.size
       )
 
-      const poet = new Poet({
-        name: poetData.name || '',
-        courtesyName: poetData.courtesyName || '',
-        dynastyId: dynastyId,
-        biography: poetData.biography || '',
-        positionX: starPosition.x,
-        positionY: starPosition.y,
-        positionZ: starPosition.z,
-        size: poetData.size || this.getStarSize(poetData.starType),
-        color: poetData.color || this.getStarColor(poetData.starType),
-        glowColor: poetData.glowColor || this.getStarGlowColor(poetData.starType),
-        starType: poetData.starType || 'MAIN_SEQUENCE',
-        poemCount: (poetData.poems || []).length
-      })
+      const starTypeStr: string = poetData.starType || 'MAIN_SEQUENCE'
+
+      const poet = new Poet()
+      poet.name = poetData.name || ''
+      poet.courtesyName = poetData.courtesyName || ''
+      poet.dynastyId = dynastyId
+      poet.biography = poetData.biography || ''
+      poet.positionX = starPosition.x
+      poet.positionY = starPosition.y
+      poet.positionZ = starPosition.z
+      poet.size = poetData.size || this.getStarSize(starTypeStr)
+      poet.color = poetData.color || this.getStarColor(starTypeStr)
+      poet.glowColor = poetData.glowColor || this.getStarGlowColor(starTypeStr)
+      poet.starType = starTypeStr as StarType
+      poet.poemCount = (poetData.poems || []).length
 
       const poetId = await this.insertPoet(poet)
 
-      // 4. 遍历诗词
       const poems: RawPoemData[] = poetData.poems || []
       for (let pj = 0; pj < poems.length; pj++) {
-        const poemData: RawPoemData = poems[pj] as RawPoemData
-
-        // 计算行星在恒星系中的位置
+        const poemData: RawPoemData = poems[pj]
         const planetPos = this.layoutEngine.getPlanetAroundStarPosition(
           pj, poems.length, starPosition.x, starPosition.y
         )
 
-        const planetType: string = poemData.planetType || 'TERRESTRIAL'
+        const planetTypeStr: string = poemData.planetType || 'TERRESTRIAL'
 
-        const poem = new Poem({
-          title: poemData.title || '',
-          poetId: poetId,
-          dynastyId: dynastyId,
-          content: poemData.content || '',
-          tags: poemData.tags || '',
-          appreciation: poemData.appreciation || '',
-          isUserCreated: false,
-          userId: 0,
-          createdAt: Date.now(),
-          positionX: planetPos.x,
-          positionY: planetPos.y,
-          positionZ: planetPos.z,
-          size: 4 + (poemData.content || '').length / 40,
-          color: poemData.color || this.getPlanetColor(planetType),
-          glowColor: poemData.glowColor || this.getPlanetGlowColor(planetType),
-          rotationSpeed: 0.3 + Math.random() * 1.5,
-          planetType: planetType
-        })
+        const poem = new Poem()
+        poem.title = poemData.title || ''
+        poem.poetId = poetId
+        poem.dynastyId = dynastyId
+        poem.content = poemData.content || ''
+        poem.tags = poemData.tags || ''
+        poem.appreciation = poemData.appreciation || ''
+        poem.isUserCreated = false
+        poem.userId = 0
+        poem.createdAt = Date.now()
+        poem.positionX = planetPos.x
+        poem.positionY = planetPos.y
+        poem.positionZ = planetPos.z
+        poem.size = 4 + (poemData.content || '').length / 40
+        poem.color = poemData.color || this.getPlanetColor(planetTypeStr)
+        poem.glowColor = poemData.glowColor || this.getPlanetGlowColor(planetTypeStr)
+        poem.rotationSpeed = 0.3 + Math.random() * 1.5
+        poem.planetType = planetTypeStr as PlanetType
 
         await this.insertPoem(poem)
         poemCount++
       }
     }
-
     return poemCount
   }
 
@@ -275,51 +242,39 @@ export class DataImporter {
   }
 
   private getStarSize(starType: string): number {
-    switch (starType) {
-      case 'SUPERGIANT': return 18
-      case 'GIANT': return 14
-      case 'NEUTRON': return 6
-      default: return 10
-    }
+    if (starType === 'SUPERGIANT') return 18
+    if (starType === 'GIANT') return 14
+    if (starType === 'NEUTRON') return 6
+    return 10
   }
 
   private getStarColor(starType: string): string {
-    switch (starType) {
-      case 'SUPERGIANT': return '#FFD700'
-      case 'GIANT': return '#FFCC66'
-      case 'NEUTRON': return '#CCDDFF'
-      default: return '#FFE8A0'
-    }
+    if (starType === 'SUPERGIANT') return '#FFD700'
+    if (starType === 'GIANT') return '#FFCC66'
+    if (starType === 'NEUTRON') return '#CCDDFF'
+    return '#FFE8A0'
   }
 
   private getStarGlowColor(starType: string): string {
-    switch (starType) {
-      case 'SUPERGIANT': return '#FF8800'
-      case 'GIANT': return '#FF9900'
-      case 'NEUTRON': return '#88AAFF'
-      default: return '#FFD700'
-    }
+    if (starType === 'SUPERGIANT') return '#FF8800'
+    if (starType === 'GIANT') return '#FF9900'
+    if (starType === 'NEUTRON') return '#88AAFF'
+    return '#FFD700'
   }
 
   private getPlanetColor(planetType: string): string {
-    switch (planetType) {
-      case 'GAS_GIANT': return '#C8A86E'
-      case 'ICE_WORLD': return '#88CCEE'
-      case 'LAVA_WORLD': return '#E04444'
-      case 'OCEAN_WORLD': return '#4488CC'
-      case 'USER_PLANET': return '#CC66AA'
-      default: return '#8B7355'
-    }
+    if (planetType === 'GAS_GIANT') return '#C8A86E'
+    if (planetType === 'ICE_WORLD') return '#88CCEE'
+    if (planetType === 'LAVA_WORLD') return '#E04444'
+    if (planetType === 'OCEAN_WORLD') return '#4488CC'
+    return '#8B7355'
   }
 
   private getPlanetGlowColor(planetType: string): string {
-    switch (planetType) {
-      case 'GAS_GIANT': return '#E0C080'
-      case 'ICE_WORLD': return '#AAEEFF'
-      case 'LAVA_WORLD': return '#FF6644'
-      case 'OCEAN_WORLD': return '#66AAEE'
-      case 'USER_PLANET': return '#EE88CC'
-      default: return '#A08060'
-    }
+    if (planetType === 'GAS_GIANT') return '#E0C080'
+    if (planetType === 'ICE_WORLD') return '#AAEEFF'
+    if (planetType === 'LAVA_WORLD') return '#FF6644'
+    if (planetType === 'OCEAN_WORLD') return '#66AAEE'
+    return '#A08060'
   }
 }

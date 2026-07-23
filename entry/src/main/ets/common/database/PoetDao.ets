@@ -1,4 +1,5 @@
 import relationalStore from '@ohos.data.relationalStore'
+import { StarType } from "../../model/CosmicEntity"
 import { Poet } from '../../model/Poet'
 
 /**
@@ -121,7 +122,7 @@ export class PoetDao {
     poet.rotationSpeed = row.getDouble(row.getColumnIndex('rotation_speed'))
     poet.poemCount = row.getLong(row.getColumnIndex('poem_count'))
     poet.totalLikes = row.getLong(row.getColumnIndex('total_likes'))
-    poet.starType = row.getString(row.getColumnIndex('star_type'))
+    poet.starType = row.getString(row.getColumnIndex('star_type')) as StarType
     return poet
   }
 }

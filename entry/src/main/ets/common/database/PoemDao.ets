@@ -1,4 +1,5 @@
 import relationalStore from '@ohos.data.relationalStore'
+import { PlanetType } from "../../model/CosmicEntity"
 import { Poem } from '../../model/Poem'
 
 /**
@@ -214,7 +215,7 @@ export class PoemDao {
     poem.glowColor = row.getString(row.getColumnIndex('glow_color'))
     poem.rotationSpeed = row.getDouble(row.getColumnIndex('rotation_speed'))
     poem.likeCount = row.getLong(row.getColumnIndex('like_count'))
-    poem.planetType = row.getString(row.getColumnIndex('planet_type'))
+    poem.planetType = row.getString(row.getColumnIndex('planet_type')) as PlanetType
 
     // 联表查询字段（可能不存在，安全读取）
     try {

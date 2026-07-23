@@ -1,4 +1,5 @@
 import relationalStore from '@ohos.data.relationalStore'
+import { GalaxyShape } from "../../model/CosmicEntity"
 import { Dynasty } from '../../model/Dynasty'
 
 /**
@@ -98,7 +99,7 @@ export class DynastyDao {
     dynasty.rotationSpeed = row.getDouble(row.getColumnIndex('rotation_speed'))
     dynasty.starCount = row.getLong(row.getColumnIndex('star_count'))
     dynasty.poemCount = row.getLong(row.getColumnIndex('poem_count'))
-    dynasty.galaxyShape = row.getString(row.getColumnIndex('galaxy_shape'))
+    dynasty.galaxyShape = row.getString(row.getColumnIndex('galaxy_shape')) as GalaxyShape
     return dynasty
   }
 }
