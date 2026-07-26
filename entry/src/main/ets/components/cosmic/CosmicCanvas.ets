@@ -216,7 +216,8 @@ export struct CosmicCanvas {
   }
 
   /**
-   * 第2层：星云气体（增强版）— 星系周围的彩色光晕
+   * 第2层：星云气体 — 散布在宇宙中的独立彩色星云团
+   * 不作为星系光晕，而是深空装饰，衬托星系的清晰形状
    */
   private renderNebulae(
     ctx: CanvasRenderingContext2D,
@@ -225,43 +226,8 @@ export struct CosmicCanvas {
     const w = this.coordinator.viewportWidth
     const h = this.coordinator.viewportHeight
     const time = Date.now() * 0.00006
-    const galaxies = this.viewModel.getAllGalaxies()
 
-    // 每个星系周围渲染星云光晕
-    for (const galaxy of galaxies) {
-      const projected = this.coordinator.project3Dto2D(
-        galaxy.positionX, galaxy.positionY, galaxy.positionZ
-      )
-      const gx = projected[0]
-      const gy = projected[1]
-      const scale = projected[2]
-
-      if (gx < -300 || gx > w + 300 || gy < -300 || gy > h + 300) continue
-
-      const nebulaR = Math.max(18, galaxy.size * scale * 2.2)
-      const driftX = Math.sin(time * 7 + galaxy.positionX * 0.01) * 8
-      const driftY = Math.cos(time * 9 + galaxy.positionY * 0.01) * 10
-
-      // 多层星云光晕
-      for (let layer = 0; layer < 3; layer++) {
-        const lr = nebulaR * (0.7 + layer * 0.6)
-        const lAlpha = (4 - layer).toString(16).padStart(2, '0')
-        const g = ctx.createRadialGradient(
-          gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr * 0.05,
-          gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr
-        )
-        g.addColorStop(0, galaxy.glowColor + lAlpha)
-        g.addColorStop(0.35, galaxy.color + '22')
-        g.addColorStop(0.7, galaxy.glowColor + '08')
-        g.addColorStop(1, 'transparent')
-        ctx.beginPath()
-        ctx.fillStyle = g
-        ctx.arc(gx + driftX * (layer + 1), gy + driftY * (layer + 1), lr, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-
-    // 散布的独立星云团（不跟随星系）
+    // 散布的独立星云团（纯粹的深空装饰）
     const freeNebulae: NebulaPosition[] = [
       { x: w * 0.18, y: h * 0.22, color: '#7755CC', size: 160 },
       { x: w * 0.72, y: h * 0.58, color: '#3366BB', size: 140 },
