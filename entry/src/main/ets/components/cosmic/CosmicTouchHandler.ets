@@ -2,7 +2,7 @@ import { CosmicCoordinator, HitTestEntity, HitTestResult } from '../../common/ut
 
 /**
  * 宇宙触控处理器
- * 处理平移/缩放/点击手势，作为透明覆盖层放在 CosmicCanvas 上方
+ * 使用并行手势组：PanGesture(拖拽平移) + TapGesture(点击天体) + PinchGesture(双指缩放)
  */
 @Component
 export struct CosmicTouchHandler {
@@ -12,58 +12,51 @@ export struct CosmicTouchHandler {
   onCameraChange?: () => void
 
   build() {
-    Stack() {
-      // 透明手势捕获层
-    }
-    .width('100%')
-    .height('100%')
-    .hitTestBehavior(HitTestMode.Default)
-    // 单指拖拽 → 平移
-    .gesture(
-      PanGesture({ fingers: 1, direction: PanDirection.All })
-        .onActionUpdate((event: GestureEvent) => {
-          this.coordinator.pan(event.offsetX, event.offsetY)
-          if (this.onCameraChange) {
-            this.onCameraChange()
-          }
-        })
-    )
-    // 双指缩放
-    .gesture(
-      PinchGesture({ fingers: 2 })
-        .onActionUpdate((event: GestureEvent) => {
-          if (event.scale && event.scale !== 1) {
-            this.coordinator.zoom(event.scale)
-            if (this.onCameraChange) {
-              this.onCameraChange()
-            }
-          }
-        })
-    )
-    // 点击 → 命中检测
-    .onClick((event: ClickEvent) => {
-      const targetX = event.x as number
-      const targetY = event.y as number
-
-      if (targetX !== undefined && targetY !== undefined) {
-        // 构建命中检测实体列表
-        const entities = this.viewModel.getHitTestEntities()
-        const result = this.coordinator.hitTest(targetX, targetY, entities)
-
-        if (result && this.onEntityTap) {
-          this.onEntityTap(result)
-        }
-      }
-    })
+    Column()
+      .width('100%')
+      .height('100%')
+      .backgroundColor('rgba(0,0,0,0)')
+      .hitTestBehavior(HitTestMode.Default)
+      .gesture(
+        GestureGroup(GestureMode.Parallel,
+          // 单指拖拽 → 平移
+          PanGesture({ fingers: 1, direction: PanDirection.All })
+            .onActionUpdate((event: GestureEvent) => {
+              if (event.offsetX || event.offsetY) {
+                this.coordinator.pan(event.offsetX, event.offsetY)
+                if (this.onCameraChange) {
+                  this.onCameraChange()
+                }
+              }
+            }),
+          // 双指缩放
+          PinchGesture({ fingers: 2 })
+            .onActionUpdate((event: GestureEvent) => {
+              if (event.scale && Math.abs(event.scale - 1) > 0.005) {
+                this.coordinator.zoom(event.scale)
+                if (this.onCameraChange) {
+                  this.onCameraChange()
+                }
+              }
+            }),
+          // 点击 → 命中检测
+          TapGesture({ count: 1 })
+            .onAction((event: GestureEvent) => {
+              const targetX = event.fingerList[0].localX as number
+              const targetY = event.fingerList[0].localY as number
+              const entities = this.viewModel.getHitTestEntities()
+              const result = this.coordinator.hitTest(targetX, targetY, entities)
+              if (result && this.onEntityTap) {
+                this.onEntityTap(result)
+              }
+            })
+        )
+      )
   }
 }
 
-/**
- * CosmosViewModel 需要实现的接口（用于触控处理器）
- */
 export interface CosmosViewModelInterface {
   getHitTestEntities(): HitTestEntity[]
 }
 
-// 将这些类型再导出，方便页面使用
 export { HitTestEntity, HitTestResult }

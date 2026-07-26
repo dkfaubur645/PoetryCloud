@@ -28,10 +28,11 @@ export class CosmicCoordinator {
     // 平移到相机空间
     const dx = worldX - this.cameraX
     const dy = worldY - this.cameraY
-    const dz = worldZ - this.cameraZ
+    // 相机到物体的距离（正数）
+    const dist = Math.max(1, this.cameraZ - worldZ)
 
-    // 透视除法
-    const scale = this.focalLength / (this.focalLength + dz)
+    // 标准透视投影：scale = focalLength / distance
+    const scale = this.focalLength / dist
 
     const screenX = this.viewportWidth / 2 + dx * scale
     const screenY = this.viewportHeight / 2 + dy * scale
